@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Wallet Dashboard</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        /* Smooth transition class */
+        .smooth-transition { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen bg-slate-100 items-start sm:p-4">
+
+    <div id="root" class="w-full max-w-md bg-white min-h-screen sm:min-h-[850px] sm:rounded-3xl sm:shadow-2xl overflow-hidden relative flex flex-col border border-slate-200"></div>
+
+    <script type="text/babel">
+        function WalletApp() {
+            const [activeTab, setActiveTab] = React.useState('overview'); // 'overview' or 'transactions'
+            const [selectedToken, setSelectedToken] = React.useState(null); // 'SOL' or 'BTC'
+            const [activeModal, setActiveModal] = React.useState(null); // 'send', 'receive', 'buy', 'swap'
+
+            // Mock Data matching screenshots perfectly
+            const portfolio = {
+                totalBalance: "1,318.71",
+                change24h: "+$1,318.71",
+                allTimeProfit: "+$618.91",
+                allTimePercent: "88.44%",
+                sol: {
+                    name: "Solana",
+                    symbol: "SOL",
+                    price: "66.98",
+                    change: "+4.38%",
+                    holdingsValue: "1,115.94",
+                    holdingsAmount: "16.66",
+                    avgBuyPrice: "30.00",
+                    costBasis: "499.80",
+                    allTimeProfit: "+$616.14",
+                    allTimePercent: "123%"
+                },
+                btc: {
+                    name: "Bitcoin",
+                    symbol: "BTC",
+                    price: "63,849.67",
+                    change: "+3.45%",
+                    holdingsValue: "202.81",
+                    holdingsAmount: "0.003176"
+                }
+            };
+
+            return (
+                <div class="flex flex-col flex-grow bg-[#fafdff] text-slate-900 pb-12 relative h-full">
+                    
+                    {/* TOP STATUS BAR (Mocking Mobile Interface) */}
+                    <div class="px-6 pt-3 pb-2 flex justify-between items-center text-xs font-semibold text-slate-700 bg-white">
+                        <span>14:12</span>
+                        <div class="flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.22 19.53 10.57 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/></svg>
+                            <span class="text-[10px] bg-slate-200 px-1 rounded">4G</span>
+                            <div class="w-5 h-3 border border-slate-700 rounded-sm p-0.5 flex items-center"><div class="w-full h-full bg-slate-700 rounded-2xs"></div></div>
+                        </div>
+                    </div>
+
+                    {/* MAIN PORTFOLIO BANNER */}
+                    <div class="px-6 pt-4 pb-2 bg-white border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-3xl font-bold text-slate-900">${portfolio.totalBalance}</h1>
+                            <button class="text-slate-400 hover:text-slate-600 smooth-transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            </button>
+                        </div>
+                        <div class="text-xs font-medium mt-1 space-y-0.5">
+                            <div class="text-emerald-500">24h: <span class="font-semibold">{portfolio.change24h}</span> --</div>
+                            <div class="text-slate-500">All-time: <span class="text-emerald-500 font-semibold">{portfolio.allTimeProfit} ▲ {portfolio.allTimePercent}</span> <span class="text-slate-300 ml-1">➔</span></div>
+                        </div>
+                    </div>
+
+                    {/* TRUST WALLET ACTION BUTTONS ROW */}
+                    <div class="grid grid-cols-4 gap-2 px-6 py-4 bg-white border-b border-slate-100 text-center">
+                        {[
+                            { id: 'send', label: 'Send', bg: 'bg-blue-50 text-blue-600', icon: 'M12 19V5m0 0l-7 7m7-7l7 7' },
+                            { id: 'receive', label: 'Receive', bg: 'bg-blue-50 text-blue-600', icon: 'M12 5v14m0 0l7-7m-7 7l-7-7' },
+                            { id: 'buy', label: 'Buy', bg: 'bg-blue-50 text-blue-600', icon: 'M12 4v16m8-8H4' },
+                            { id: 'swap', label: 'Swap', bg: 'bg-blue-50 text-blue-600', icon: 'M8 7h12m0 0l-4-4m4 4l-4 4m-4 9H4m0 0l4 4m-4-4l4-4' }
+                        ].map((btn) => (
+                            <button key={btn.id} onClick={() => setActiveModal(btn.id)} class="flex flex-col items-center justify-center group">
+                                <div class={`w-12 h-12 rounded-full flex items-center justify-center ${btn.bg} group-hover:scale-105 smooth-transition shadow-sm`}>
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d={btn.icon}/></svg>
+                                </div>
+                                <span class="text-xs font-semibold mt-1.5 text-slate-700">{btn.label}</span>
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* INTERACTIVE NAVIGATION TABS */}
+                    <div class="flex border-b border-slate-100 bg-white px-4 font-semibold text-sm text-slate-400">
+                        {['overview', 'transactions'].map((tab) => (
+                            <button 
+                                key={tab}
+                                onClick={() => { setActiveTab(tab); setSelectedToken(null); }}
+                                class={`px-4 py-3 capitalize border-b-2 smooth-transition ${activeTab === tab ? 'border-blue-600 text-slate-900 font-bold' : 'border-transparent hover:text-slate-600'}`}
+                            >
+                                {tab}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* MAIN CONTENT WORKSPACE */}
+                    <div class="flex-grow p-4">
+                        {activeTab === 'overview' && !selectedToken && (
+                            <div class="space-y-4">
+                                {/* Sub-navigation pill details */}
+                                <div class="flex gap-2 text-xs font-semibold">
+                                    <span class="bg-slate-100 text-slate-800 px-3 py-1.5 rounded-xl shadow-2xs">Holdings</span>
+                                    <span class="text-slate-400 px-3 py-1.5 rounded-xl">All-time profit</span>
+                                    <span class="text-slate-400 px-3 py-1.5 rounded-xl">Allocation</span>
+                                </div>
+
+                                {/* Dynamic SVG Chart mirroring the screenshot */}
+                                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs relative">
+                                    <div class="flex justify-between text-[11px] font-bold text-slate-400 mb-2">
+                                        <span class="bg-slate-50 px-2 py-0.5 rounded-md border border-slate-100 shadow-2xs text-slate-800">24h</span>
+                                        <span>7d</span><span>30d</span><span>90d</span><span>All</span>
+                                    </div>
+                                    <div class="h-36 w-full mt-4 relative">
+                                        <svg class="w-full h-full" viewBox="0 0 100 40" preserveAspectRatio="none">
+                                            <defs>
+                                                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                                                    <stop offset="0%" stop-color="#10b981" stop-opacity="0.25"/>
+                                                    <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/>
+                                                </linearGradient>
+                                            </defs>
+                                            <path d="M 0 35 L 3 32 L 5 38 L 8 10 L 15 12 L 50 12 L 85 11 L 100 11 L 100 40 L 0 40 Z" fill="url(#chartGrad)" />
+                                            <path d="M 0 35 L 3 32 L 5 38 L 8 10 L 15 12 L 50 12 L 85 11 L 100 11" fill="none" stroke="#10b981" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                        <span class="absolute top-0 right-0 text-[10px] font-bold text-slate-400">1.20K</span>
+                                        <span class="absolute top-1/3 right-0 text-[10px] font-bold text-slate-400">900.00</span>
+                                        <span class="absolute top-2/3 right-0 text-[10px] font-bold text-slate-400">600.00</span>
+                                        <span class="absolute bottom-2 right-0 text-[10px] font-bold text-slate-400">300.00</span>
+                                    </div>
+                                    <div class="flex justify-between text-[9px] font-bold text-slate-400 mt-1">
+                                        <span>8 Jun</span><span>8 Jun</span>
+                                    </div>
+                                </div>
+
+                                {/* Assets Holdings List */}
+                                <div class="bg-white rounded-2xl border border-slate-100 shadow-xs divide-y divide-slate-50 overflow-hidden">
+                                    <div class="p-3 text-[11px] font-bold text-slate-400 flex justify-between bg-slate-50/50">
+                                        <span>Asset</span>
+                                        <div class="flex gap-16"><span>Price</span><span>Holdings ▲</span></div>
+                                    </div>
+                                    
+                                    {/* Solana Asset Row */}
+                                    <div onClick={() => setSelectedToken('SOL')} class="p-4 flex items-center justify-between hover:bg-slate-50 cursor-pointer smooth-transition">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-9 h-9 rounded-full bg-black flex items-center justify-center text-white font-black text-xs shadow-sm">S</div>
+                                            <div>
+                                                <div class="font-bold text-sm text-slate-900">SOL</div>
+                                                <div class="text-xs text-slate-400 font-medium">Solana</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-right flex gap-10 items-center">
+                                            <div>
+                                                <div class="font-bold text-sm text-slate-900">${portfolio.sol.price}</div>
+                                                <div class="text-[11px] font-semibold text-emerald-500">▲ {portfolio.sol.change}</div>
+                                            </div>
+                                            <div class="text-right min-w-[75px]">
+                                                <div class="font-bold text-sm text-slate-900">${portfolio.sol.holdingsValue}</div>
+                                                <div class="text-[11px] font-medium text-slate-400">{portfolio.sol.holdingsAmount} SOL</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Bitcoin Asset Row */}
+                                    <div onClick={() => alert('No transaction stats loaded for BTC. Tap SOL to view details!')} class="p-4 flex items-center justify-between hover:bg-slate-50 cursor-pointer smooth-transition">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-9 h-9 rounded-full bg-amber-500 flex items-center justify-center text-white font-black text-sm shadow-sm">₿</div>
+                                            <div>
+                                                <div class="font-bold text-sm text-slate-900">BTC</div>
+                                                <div class="text-xs text-slate-400 font-medium">Bitcoin</div>
+                                            </div>
+                                        </div>
+                                        <div class="text-right flex gap-10 items-center">
+                                            <div>
+                                                <div class="font-bold text-sm text-slate-900">${portfolio.btc.price}</div>
+                                                <div class="text-[11px] font-semibold text-emerald-500">▲ {portfolio.btc.change}</div>
+                                            </div>
+                                            <div class="text-right min-w-[75px]">
+                                                <div class="font-bold text-sm text-slate-900">${portfolio.btc.holdingsValue}</div>
+                                                <div class="text-[11px] font-medium text-slate-400">{portfolio.btc.holdingsAmount} BTC</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* TRANSACTION HISTORY TAB */}
+                        {activeTab === 'transactions' && !selectedToken && (
+                            <div class="space-y-3">
+                                <div class="text-xs font-semibold text-slate-400 px-1">Jun 8, 2026</div>
+                                <div onClick={() => setSelectedToken('SOL')} class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between hover:bg-slate-50 cursor-pointer smooth-transition">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold shadow-xs">➔</div>
+                                        <div>
+                                            <div class="font-bold text-sm text-slate-900">Buy Solana (SOL)</div>
+                                            <div class="text-xs text-slate-400 font-medium">Completed</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-bold text-sm text-emerald-500">+{portfolio.sol.holdingsAmount} SOL</div>
+                                        <div class="text-xs text-slate-400 font-semibold">${portfolio.sol.costBasis}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* SOLANA SPECIFIC TRADE PERFORMANCE VIEW (Screenshot 2) */}
+                        {selectedToken === 'SOL' && (
+                            <div class="space-y-4 animate-fade-in">
+                                <button onClick={() => setSelectedToken(null)} class="text-xs font-bold text-blue-600 flex items-center gap-1 bg-blue-50 px-3 py-1.5 rounded-lg hover:bg-blue-100 smooth-transition">
+                                    ← Back to Dashboard
+                                </button>
+                                
+                                <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-black flex items-center justify-center text-white font-black">S</div>
+                                        <div>
+                                            <h2 class="text-lg font-bold text-slate-900">Solana Transaction Details</h2>
+                                            <span class="text-xs font-bold text-slate-400">Asset Overview</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Metrics Cards Grid matching Screenshot 2 */}
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-2xs">
+                                        <span class="text-[11px] font-bold text-slate-400 block mb-1">Holdings</span>
+                                        <span class="text-xl font-bold text-slate-900">${portfolio.sol.holdingsValue}</span>
+                                        <span class="text-xs font-bold text-emerald-500 block mt-1">▲ {portfolio.sol.change} (24h)</span>
+                                    </div>
+                                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-2xs">
+                                        <span class="text-[11px] font-bold text-slate-400 block mb-1">All-Time Profit</span>
+                                        <span class="text-xl font-bold text-emerald-500">{portfolio.sol.allTimeProfit}</span>
+                                        <span class="text-xs font-bold text-emerald-500 block mt-1">▲ {portfolio.sol.allTimePercent}</span>
+                                    </div>
+                                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-2xs">
+                                        <span class="text-[11px] font-bold text-slate-400 block mb-1">Avg. Buy Price</span>
+                                        <span class="text-xl font-bold text-slate-900">${portfolio.sol.avgBuyPrice}</span>
+                                    </div>
+                                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-2xs">
+                                        <span class="text-[11px] font-bold text-slate-400 block mb-1">Cost Basis</span>
+                                        <span class="text-xl font-bold text-slate-900">${portfolio.sol.costBasis}</span>
+                                    </div>
+                                </div>
+
+                                {/* Buy Ledger Entry */}
+                                <div class="text-xs font-bold text-slate-400 px-1 pt-2">Jun 8, 2026</div>
+                                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-2xs flex justify-between items-center">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-black flex items-center justify-center text-white font-bold text-xs">S</div>
+                                        <div>
+                                            <span class="font-bold text-sm text-slate-900 block">Buy</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <span class="text-sm font-bold text-emerald-500 block">+{portfolio.sol.holdingsAmount} SOL</span>
+                                        <span class="text-xs font-semibold text-slate-400">${portfolio.sol.costBasis}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* MODAL SYSTEM FOR TRUST WALLET BUTTONS */}
+                    {activeModal && (
+                        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 animate-fade-in">
+                            <div class="w-full bg-white rounded-t-3xl sm:rounded-2xl p-6 space-y-4 shadow-xl border border-slate-100 transform translate-y-0 smooth-transition max-w-md">
+                                <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                                    <h3 class="text-lg font-bold capitalize text-slate-900">{activeModal} Action Interface</h3>
+                                    <button onClick={() => setActiveModal(null)} class="w-8 h-8 bg-slate-100 text-slate-500 rounded-full flex items-center justify-center hover:bg-slate-200 text-sm font-bold smooth-transition">✕</button>
+                                </div>
+                                <div class="space-y-3 py-2">
+                                    <label class="text-xs font-bold text-slate-400 block uppercase tracking-wider">Select Network / Token Asset</label>
+                                    <div class="flex gap-2">
+                                        <button class="flex-1 p-3 border-2 border-blue-600 bg-blue-50/50 rounded-xl flex items-center gap-3 text-left">
+                                            <div class="w-7 h-7 rounded-full bg-black text-white text-xs font-black flex items-center justify-center">S</div>
+                                            <div><span class="font-bold text-sm text-slate-900 block">Solana</span><span class="text-xs text-slate-400 font-medium">16.66 SOL available</span></div>
+                                        </button>
+                                    </div>
+                                    <div class="pt-2">
+                                        <label class="text-xs font-bold text-slate-400 block mb-1 uppercase tracking-wider">Amount / Execution Parameters</label>
+                                        <input type="text" placeholder="0.00" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-900 outline-none focus:border-blue-500 smooth-transition" />
+                                    </div>
+                                </div>
+                                <button onClick={() => { alert('Transaction Simulation Executed Seamlessly.'); setActiveModal(null); }} class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-md shadow-blue-200 text-sm smooth-transition">
+                                    Confirm Action
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* MOCK APPLICATION BOTTOM NAVIGATION BAR */}
+                    <div class="absolute bottom-0 inset-x-0 bg-white border-t border-slate-100 px-4 py-2 grid grid-cols-5 text-center text-[10px] font-bold text-slate-400">
+                        <div class="flex flex-col items-center opacity-60"><span class="text-base">📈</span><span>Markets</span></div>
+                        <div class="flex flex-col items-center opacity-60"><span class="text-base">🧭</span><span>Alpha</span></div>
+                        <div class="flex flex-col items-center opacity-60"><span class="text-base">🤖</span><span>CMC AI</span></div>
+                        <div class="flex flex-col items-center text-blue-600"><span class="text-base">💼</span><span>Portfolio</span></div>
+                        <div class="flex flex-col items-center opacity-60"><span class="text-base">💬</span><span>Community</span></div>
+                    </div>
+
+                </div>
+            );
+        }
+
+        const root = RoyalRoot = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<WalletApp />);
+    </script>
+</body>
+</html>
+ 
